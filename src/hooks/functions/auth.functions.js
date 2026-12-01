@@ -1,0 +1,63 @@
+let currentUser = null;
+
+const authService = new AuthService();
+
+/**
+ * Verifica si la sesión está activa en memoria
+ * @returns {boolean} true si la sesión está activa, false en caso contrario
+ */
+function sessionActive() {
+    return currentUser !== null;
+}
+
+/**
+ * Retorna los datos del usuario autenticado actualmente (o null)
+ * @returns {Object|null}
+ */
+function getCurrentUser() {
+    return currentUser;
+}
+
+/**
+ * Sincroniza el estado local de sesión con la sesión en memoria de Rust
+ * @returns {Promise<Object|null>}
+ */
+async function syncSession() {
+    try {
+        currentUser = await authService.getCurrentUser();
+        return currentUser;
+    } catch (error) {
+        currentUser = null;
+        return null;
+    }
+}
+
+async function loginUser(data) {
+    try {
+        if (!data) {
+            throw new Error("Datos de usuario vacíos");
+        }
+
+        const email = (data.email || "").trim();
+        const password = data.password || "";
+
+        if (!email || !password.trim()) {
+            throw new Error("Correo electrónico y contraseña no pueden quedar vacíos");
+        }
+
+        const response = await authService.loginUser({ email, password });
+        currentUser = response;
+        return response;
+    } catch (error) {
+        throw new Error(error?.message || error || "Error al iniciar sesión");
+    }
+}
+
+async function logoutUser() {
+    try {
+        await authService.logoutUser();
+        currentUser = null;
+    } catch (error) {
+        throw new Error(error?.message || error || "Error al cerrar sesión");
+    }
+}

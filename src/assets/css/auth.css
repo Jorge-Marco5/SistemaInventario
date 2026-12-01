@@ -1,0 +1,17 @@
+.auth-container {
+    width: 100%;
+    height: 70dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.auth-container form {
+    max-width: 400px;
+    display: flex;
+    gap: 20px;
+}

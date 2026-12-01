@@ -21,16 +21,27 @@
   <main class="container">
     <div class="header">
       <div class="section-header">
-        <button class="primary square" id="back-page">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap "round" stroke-linejoin="round"
-            class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left">
-            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-            <path d="M15 6l-6 6l6 6" />
+        <button class="primary square" id="logout" title="Cerrar sesion">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor"
+            stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            class="icon icon-tabler icons-tabler-outline icon-tabler-logout-2" viewBox="0 0 24 24">
+            <path fill="none" stroke="none" d="M0 0h24v24H0z" />
+            <path d="M10 8V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-2" />
+            <path d="M15 12H3l3-3m0 6-3-3" />
           </svg>
         </button>
         &nbsp;
-        <button class="primary square" id="forward-page">
+        &nbsp;
+        <button class="primary square" id="back-page" title="Volver">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor"
+            stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left" viewBox="0 0 24 24">
+            <path fill="none" stroke="none" d="M0 0h24v24H0z" />
+            <path d="m15 6-6 6 6 6" />
+          </svg>
+        </button>
+        &nbsp;
+        <button class="primary square" id="forward-page" title="Siguiente">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
             class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right">
@@ -46,6 +57,7 @@
             <span class="tab-btn" data-target="operations">Operaciones</span>
             <span class="tab-btn" data-target="providers">Proveedores</span>
             <span class="tab-btn" data-target="categories">Categorias</span>
+            <span class="tab-btn" data-target="users">Usuarios</span>
           </div>
         </div>
       </div>
@@ -63,7 +75,68 @@
       </div>
     </div>
 
-    <!-- Plantillas ocultas que JavaScript clonará -->
+    <template id="login">
+      <div class="auth-container">
+        <div class="titles">
+          <h1>Login</h1>
+        </div>
+        <form class="login-form" id="login-form">
+          <h3>Inicia sesion para acceder al sistema.</h3>
+          <div class="form-group">
+            <label for="email">Correo electronico</label>
+            <input type="email" name="email" id="email" placeholder="email.user@example.com">
+          </div>
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input type="password" name="password" id="password" placeholder="Contraseña">
+          </div>
+          <a href="/"></a>
+          <button class="default primary">
+            Iniciar sesion
+          </button>
+        </form>
+      </div>
+    </template>
+
+    <template id="users">
+      <div class="titles">
+        <h1>Usuarios</h1>
+        <p>Gestiona los multiples usuarios de tu sistema</p>
+      </div>
+      <div class="row-actions">
+        <div class="section-1">
+          <div class="search-container" id="search-container"></div>
+          <label for="fecha-input" id="search-lot-date" title="Buscar por fecha">
+            <span class="button secondary square"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-calendar-search">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M11.5 21h-5.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4.5" />
+                <path d="M16 3v4" />
+                <path d="M8 3v4" />
+                <path d="M4 11h16" />
+                <path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+                <path d="M20.2 20.2l1.8 1.8" />
+              </svg></span>
+          </label>
+          <input type="text" id="fecha-input" style="opacity: 0; position: absolute; z-index: -1;">
+        </div>
+        <div class="section-2">
+          <button class="primary default" id="add-category-modal">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              class="icon icon-tabler icons-tabler-outline icon-tabler-plus">
+              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+              <path d="M12 5l0 14" />
+              <path d="M5 12l14 0" />
+            </svg>
+            &nbsp;Nuevo usuario
+          </button>
+        </div>
+      </div>
+      <div class="table-container" id="table-container"></div>
+    </template>
+
     <template id="products">
       <div class="titles">
         <h1>Productos</h1>
@@ -305,6 +378,8 @@
   <script src="./hooks/services/lot.service.js"></script>
   <script src="./hooks/services/operationType.service.js"></script>
   <script src="./hooks/services/operation.service.js"></script>
+  <script src="./hooks/services/user.service.js"></script>
+  <script src="./hooks/services/auth.service.js"></script>
   <!--Funciones de el sistema de inventario-->
   <script src="./hooks/functions/category.functions.js"></script>
   <script src="./hooks/functions/provider.functions.js"></script>
@@ -312,12 +387,16 @@
   <script src="./hooks/functions/operation_types.functions.js"></script>
   <script src="./hooks/functions/lot.functions.js"></script>
   <script src="./hooks/functions/operation.functions.js"></script>
+  <script src="./hooks/functions/user.functions.js"></script>
+  <script src="./hooks/functions/auth.functions.js"></script>
   <!--Logica de componentes cada pagina-->
   <script src="./hooks/pages/categories.js"></script>
   <script src="./hooks/pages/providers.js"></script>
   <script src="./hooks/pages/products.js"></script>
   <script src="./hooks/pages/lots.js"></script>
   <script src="./hooks/pages/operations.js"></script>
+  <script src="./hooks/pages/users.js"></script>
+  <script src="./hooks/pages/auth.js"></script>
   <!--Logica de componentes de la pagina-->
   <script src="./hooks/components/toast.js"></script>
   <script src="./hooks/components/table.js"></script>

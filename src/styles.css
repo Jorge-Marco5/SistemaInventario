@@ -10,6 +10,7 @@
 @import url(./assets/css/modal.css);
 @import url(./assets/css/dropdown.css);
 @import url(./assets/css/notifications.css);
+@import url(./assets/css/auth.css);
 
 @font-face {
   font-family: 'Inter';
@@ -105,10 +106,12 @@ body {
   user-select: none;
 }
 
-.logo img{
+.logo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  background: var(--background-color);
+  border-radius: var(--radius);
 }
 
 a {
