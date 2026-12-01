@@ -137,6 +137,30 @@ impl UserRepository {
         Ok(user)
     }
 
+    pub async fn find_by_email_auth(pool: &SqlitePool, email: &str) -> Result<User, sqlx::Error> {
+        let user = sqlx::query_as::<_, User>(
+            r#"
+            SELECT
+                id,
+                name,
+                lastname,
+                password,
+                is_active,
+                is_admin,
+                is_deleted,
+                email,
+                created_at
+            FROM users
+            WHERE email = ? COLLATE NOCASE AND is_deleted = 0
+            "#,
+        )
+        .bind(email)
+        .fetch_one(pool)
+        .await?;
+
+        Ok(user)
+    }
+
     pub async fn create(pool: &SqlitePool, data: CreateUser) -> Result<User, sqlx::Error> {
         sqlx::query_as::<_, User>(
             r#"
@@ -191,7 +215,7 @@ impl UserRepository {
         .await
     }
 
-    pub async fn updatePassword(
+    pub async fn update_password(
         pool: &SqlitePool,
         id: i64,
         password: String,

@@ -1,7 +1,9 @@
 use sqlx::SqlitePool;
 
 use crate::{
-    models::user::{CreateUser, PaginatedUsers, UpdatePassUser, UpdateUser, User, UserQueryParams},
+    models::user::{
+        CreateUser, LoginUser, PaginatedUsers, UpdatePassUser, UpdateUser, User, UserQueryParams,
+    },
     repositories::user_repository::UserRepository,
     utils::pass_handler::{hash_password, verify_password},
 };
@@ -120,7 +122,41 @@ impl UserService {
             })
     }
 
-    pub async fn updatePassword(
+    pub async fn login(pool: &SqlitePool, data: LoginUser) -> Result<User, String> {
+        let email = data.email.trim().to_lowercase();
+        let password = data.password;
+
+        if email.is_empty() || password.trim().is_empty() {
+            return Err("Correo electrónico y contraseña no pueden quedar vacíos".to_string());
+        }
+
+        let user = UserRepository::find_by_email_auth(pool, &email)
+            .await
+            .map_err(|error| match error {
+                sqlx::Error::RowNotFound => "Credenciales incorrectas".to_string(),
+                _ => error.to_string(),
+            })?;
+
+        if user.is_active == 0 {
+            return Err("Tu cuenta se encuentra desactivada".to_string());
+        }
+
+        let stored_hash = user
+            .password
+            .clone()
+            .ok_or_else(|| "Credenciales incorrectas".to_string())?;
+
+        if !verify_password(password, stored_hash)
+            .await
+            .map_err(|_| "Credenciales incorrectas".to_string())?
+        {
+            return Err("Credenciales incorrectas".to_string());
+        }
+
+        Ok(user)
+    }
+
+    pub async fn update_password(
         pool: &SqlitePool,
         id: i64,
         mut data: UpdatePassUser,
@@ -148,7 +184,7 @@ impl UserService {
             .await
             .map_err(|error| format!("Error al hashear la nueva contraseña: {}", error))?;
 
-        UserRepository::updatePassword(pool, id, hashed_password)
+        UserRepository::update_password(pool, id, hashed_password)
             .await
             .map_err(|error| match error {
                 sqlx::Error::RowNotFound => "Usuario no encontrado".to_string(),

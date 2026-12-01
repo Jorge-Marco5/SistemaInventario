@@ -1,9 +1,11 @@
 use tauri::State;
 
 use crate::{
-    models::user::{CreateUser, PaginatedUsers, UpdatePassUser, UpdateUser, User, UserQueryParams},
+    models::user::{
+        CreateUser, LoginUser, PaginatedUsers, UpdatePassUser, UpdateUser, User, UserQueryParams,
+    },
     services::user_service::UserService,
-    state::AppState,
+    state::{AppState, SessionUser},
 };
 
 #[tauri::command]
@@ -25,6 +27,27 @@ pub async fn create_user(state: State<'_, AppState>, data: CreateUser) -> Result
 }
 
 #[tauri::command]
+pub async fn login_user(
+    state: State<'_, AppState>,
+    data: LoginUser,
+) -> Result<SessionUser, String> {
+    let user = UserService::login(&state.db, data).await?;
+    let session_user = SessionUser::from(user);
+    state.set_session(session_user.clone())?;
+    Ok(session_user)
+}
+
+#[tauri::command]
+pub async fn logout_user(state: State<'_, AppState>) -> Result<(), String> {
+    state.clear_session()
+}
+
+#[tauri::command]
+pub async fn get_current_user(state: State<'_, AppState>) -> Result<Option<SessionUser>, String> {
+    state.get_session()
+}
+
+#[tauri::command]
 pub async fn update_user(
     state: State<'_, AppState>,
     id: i64,
@@ -39,7 +62,7 @@ pub async fn update_password_user(
     id: i64,
     data: UpdatePassUser,
 ) -> Result<User, String> {
-    UserService::updatePassword(&state.db, id, data).await
+    UserService::update_password(&state.db, id, data).await
 }
 
 #[tauri::command]

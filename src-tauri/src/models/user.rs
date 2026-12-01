@@ -17,6 +17,12 @@ pub struct UpdateUser {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct LoginUser {
+    pub email: String,
+    pub password: String,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct UpdatePassUser {
     pub new_password: String,
     pub verify_password: String,

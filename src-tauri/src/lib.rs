@@ -41,8 +41,8 @@ pub fn run() {
                 // 5. Ejecutar migraciones
                 database::run_migrations(&pool).await?;
 
-                // 6. Registrar pool como estado global
-                app.manage(AppState { db: pool });
+                // 6. Registrar pool y estado de sesión en memoria
+                app.manage(AppState::new(pool));
 
                 Ok::<(), Box<dyn std::error::Error>>(())
             })?;
@@ -55,6 +55,9 @@ pub fn run() {
             commands::users::get_user,
             commands::users::create_user,
             commands::users::update_user,
+            commands::users::login_user,
+            commands::users::logout_user,
+            commands::users::get_current_user,
             commands::users::update_password_user,
             commands::users::delete_user,
             commands::category::get_categories, //Categorias
