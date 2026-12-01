@@ -4,13 +4,22 @@ use sqlx::FromRow;
 
 #[derive(Debug, Deserialize)]
 pub struct CreateUser {
-    pub username: String,
+    pub name: String,
+    pub lastname: String,
     pub email: String,
+    pub password: String,
 }
 #[derive(Debug, Deserialize)]
 pub struct UpdateUser {
-    pub username: String,
+    pub name: String,
+    pub lastname: String,
     pub email: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct UpdatePassUser {
+    pub new_password: String,
+    pub verify_password: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -36,10 +45,12 @@ pub struct User {
     pub id: i64,
     pub name: String,
     pub lastname: String,
-    pub username: String,
     pub email: String,
-    pub password: String,
+    #[sqlx(default)]
+    #[serde(skip_serializing)]
+    pub password: Option<String>,
     pub is_active: i64,
     pub is_admin: i64,
+    pub is_deleted: i64,
     pub created_at: String,
 }

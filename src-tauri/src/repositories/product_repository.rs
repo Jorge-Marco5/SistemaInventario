@@ -140,7 +140,7 @@ impl ProductRepository {
                 WHERE stock > 0
                 GROUP BY product_id
             ) as st ON p.id = st.product_id
-            WHERE p.id = ? AND p.is_deleted = 0
+            WHERE p.id = ?
             "#,
         )
         .bind(id)
@@ -158,7 +158,7 @@ impl ProductRepository {
         let product = sqlx::query_as::<_, Product>(
             r#"
             SELECT * FROM product
-            WHERE barcode = ? AND is_deleted = 0
+            WHERE barcode = ?
             "#,
         )
         .bind(barcode)
