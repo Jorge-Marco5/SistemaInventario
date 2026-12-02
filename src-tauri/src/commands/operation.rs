@@ -31,5 +31,6 @@ pub async fn create_operation(
     state: State<'_, AppState>,
     data: InputCreateOperation,
 ) -> Result<Operation, String> {
+    state.require_admin()?;
     OperationService::create(&state.db, data).await
 }

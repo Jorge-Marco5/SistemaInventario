@@ -11,11 +11,13 @@ pub async fn get_categories(
     state: State<'_, AppState>,
     search: String,
 ) -> Result<Vec<Category>, String> {
+    state.require_auth()?;
     CategoryService::find_all(&state.db, search).await
 }
 
 #[tauri::command]
 pub async fn get_category_by_id(state: State<'_, AppState>, id: i64) -> Result<Category, String> {
+    state.require_auth()?;
     CategoryService::find_one(&state.db, id).await
 }
 

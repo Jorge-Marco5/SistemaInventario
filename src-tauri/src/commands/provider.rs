@@ -13,11 +13,13 @@ pub async fn get_providers(
     state: State<'_, AppState>,
     params: ProviderQueryParams,
 ) -> Result<PaginatedProviders, String> {
+    state.require_auth()?;
     ProviderService::find_all(&state.db, params).await
 }
 
 #[tauri::command]
 pub async fn get_provider(state: State<'_, AppState>, id: i64) -> Result<Provider, String> {
+    state.require_auth()?;
     ProviderService::find_one(&state.db, id)
         .await
         .map_err(|error| error.to_string())

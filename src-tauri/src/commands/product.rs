@@ -17,12 +17,13 @@ pub async fn get_products(
     state: State<'_, AppState>,
     params: ProductQueryParams,
 ) -> Result<PaginatedProductsFull, String> {
+    state.require_auth()?;
     ProductService::find_all(&state.db, params).await
 }
 
 #[tauri::command]
 pub async fn get_product(state: State<'_, AppState>, id: i64) -> Result<ProductFull, String> {
-    //let id_provider: i64 = id.parse().unwrap();
+    state.require_auth()?;
     ProductService::find_one(&state.db, id)
         .await
         .map_err(|error| error.to_string())
@@ -34,6 +35,7 @@ pub async fn get_products_by_category(
     category_id: i64,
     params: ProductQueryParams,
 ) -> Result<PaginatedProducts, String> {
+    state.require_auth()?;
     ProductService::find_by_category(&state.db, category_id, params).await
 }
 
@@ -43,6 +45,7 @@ pub async fn get_products_by_provider(
     provider_id: i64,
     params: ProductQueryParams,
 ) -> Result<PaginatedProducts, String> {
+    state.require_auth()?;
     ProductService::find_by_provider(&state.db, provider_id, params).await
 }
 
@@ -77,5 +80,6 @@ pub async fn out_stock_by_product(
     product_id: i64,
     quantity: i64,
 ) -> Result<ReturnResOperation, String> {
+    state.require_auth()?;
     ProductService::out_stock_by_product(&state.db, product_id, quantity).await
 }

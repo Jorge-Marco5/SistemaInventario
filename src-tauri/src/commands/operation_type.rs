@@ -7,6 +7,7 @@ use crate::{
 
 #[tauri::command]
 pub async fn get_operation_types(state: State<'_, AppState>) -> Result<Vec<OperationType>, String> {
+    state.require_admin()?;
     OperationTypeService::find_all(&state.db).await
 }
 
@@ -15,5 +16,6 @@ pub async fn get_operation_type(
     state: State<'_, AppState>,
     id_operation_type: i64,
 ) -> Result<OperationType, String> {
+    state.require_admin()?;
     OperationTypeService::find_one(&state.db, id_operation_type).await
 }
