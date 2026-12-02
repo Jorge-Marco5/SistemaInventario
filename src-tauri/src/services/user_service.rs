@@ -90,6 +90,7 @@ impl UserService {
         data.name = data.name.trim().to_string();
         data.lastname = data.lastname.trim().to_string();
         data.email = data.email.trim().to_lowercase();
+        data.is_admin = data.is_admin.max(0);
 
         if data.name.is_empty() {
             return Err("El nombre del usuario no puede estar vacío".to_string());

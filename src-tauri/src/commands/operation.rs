@@ -13,6 +13,7 @@ pub async fn get_operations(
     state: State<'_, AppState>,
     params: OperationQueryParams,
 ) -> Result<PaginatedOperations, String> {
+    state.require_admin()?;
     OperationService::find_all(&state.db, params).await
 }
 

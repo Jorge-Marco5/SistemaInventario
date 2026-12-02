@@ -14,6 +14,7 @@ pub struct UpdateUser {
     pub name: String,
     pub lastname: String,
     pub email: String,
+    pub is_admin: i64,
 }
 
 #[derive(Debug, Deserialize)]

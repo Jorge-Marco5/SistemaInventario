@@ -51,6 +51,7 @@ pub async fn count_stock_by_product(
 
 #[tauri::command]
 pub async fn create_lot(state: State<'_, AppState>, data: CreateLot) -> Result<Lot, String> {
+    state.require_admin()?;
     LotService::create(&state.db, data).await
 }
 
@@ -60,5 +61,6 @@ pub async fn update_lot(
     id: i64,
     data: UpdateLot,
 ) -> Result<Lot, String> {
+    state.require_admin()?;
     LotService::update(&state.db, id, data).await
 }

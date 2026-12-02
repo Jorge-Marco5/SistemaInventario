@@ -194,7 +194,7 @@ impl UserRepository {
     pub async fn update(pool: &SqlitePool, id: i64, data: UpdateUser) -> Result<User, sqlx::Error> {
         sqlx::query_as::<_, User>(
             r#"
-            UPDATE users SET name = ?, lastname = ?, email = ? WHERE id = ? AND is_deleted = 0
+            UPDATE users SET name = ?, lastname = ?, email = ?, is_admin = ? WHERE id = ? AND is_deleted = 0
 
             RETURNING
                 id,
@@ -210,6 +210,7 @@ impl UserRepository {
         .bind(data.name)
         .bind(data.lastname)
         .bind(data.email)
+        .bind(data.is_admin)
         .bind(id)
         .fetch_one(pool)
         .await

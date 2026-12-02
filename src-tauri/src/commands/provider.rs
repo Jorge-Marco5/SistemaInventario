@@ -18,7 +18,6 @@ pub async fn get_providers(
 
 #[tauri::command]
 pub async fn get_provider(state: State<'_, AppState>, id: i64) -> Result<Provider, String> {
-    //let id_provider: i64 = id.parse().unwrap();
     ProviderService::find_one(&state.db, id)
         .await
         .map_err(|error| error.to_string())
@@ -29,6 +28,7 @@ pub async fn create_provider(
     state: State<'_, AppState>,
     data: CreateProvider,
 ) -> Result<Provider, String> {
+    state.require_admin()?;
     ProviderService::create(&state.db, data)
         .await
         .map_err(|error| error.to_string())
@@ -40,7 +40,7 @@ pub async fn update_provider(
     id: i64,
     data: UpdateProvider,
 ) -> Result<Provider, String> {
-    //let id_provider: i64 = id.parse().unwrap();
+    state.require_admin()?;
     ProviderService::update(&state.db, id, data)
         .await
         .map_err(|error| error.to_string())
@@ -48,6 +48,6 @@ pub async fn update_provider(
 
 #[tauri::command]
 pub async fn delete_provider(state: State<'_, AppState>, id: i64) -> Result<(), String> {
-    //let id_provider: i64 = id.parse().unwrap();
+    state.require_admin()?;
     ProviderService::delete(&state.db, id).await
 }

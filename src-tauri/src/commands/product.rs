@@ -51,6 +51,7 @@ pub async fn create_product(
     state: State<'_, AppState>,
     data: CreateProduct,
 ) -> Result<Product, String> {
+    state.require_admin()?;
     ProductService::create(&state.db, data).await
 }
 
@@ -60,12 +61,13 @@ pub async fn update_product(
     id: i64,
     data: UpdateProduct,
 ) -> Result<Product, String> {
+    state.require_admin()?;
     ProductService::update(&state.db, id, data).await
 }
 
 #[tauri::command]
 pub async fn delete_product(state: State<'_, AppState>, id: i64) -> Result<(), String> {
-    //let id_provider: i64 = id.parse().unwrap();
+    state.require_admin()?;
     ProductService::delete(&state.db, id).await
 }
 

@@ -24,6 +24,7 @@ pub async fn create_category(
     state: State<'_, AppState>,
     data: CreateCategory,
 ) -> Result<Category, String> {
+    state.require_admin()?;
     CategoryService::create(&state.db, data).await
 }
 
@@ -33,6 +34,7 @@ pub async fn update_category(
     id: i64,
     data: UpdateCategory,
 ) -> Result<Category, String> {
+    state.require_admin()?;
     CategoryService::update(&state.db, id, data)
         .await
         .map_err(|error| error.to_string())
