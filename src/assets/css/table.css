@@ -21,7 +21,7 @@ table {
     border-spacing: 0;
     border: 1px solid var(--border);
     border-radius: 10px;
-    overflow: hidden;
+    overflow: visible;
     background-color: var(--background-color-secondary);
 }
 
@@ -151,15 +151,25 @@ tbody tr:nth-child(odd) {
 
 /* Columna y botones de acciones */
 .th-actions {
+    position: sticky;
+    right: 0;
+    z-index: 2;
     text-align: center;
     width: 1%;
     white-space: nowrap;
+    background: var(--background-color);
+    box-shadow: inset 1px 0 var(--border);
 }
 
 .td-actions {
+    position: sticky;
+    right: 0;
+    z-index: 1;
     text-align: center;
     white-space: nowrap;
     width: 1%;
+    background: var(--background-color-secondary);
+    box-shadow: inset 1px 0 var(--border);
 }
 
 .td-actions {

@@ -9,6 +9,15 @@
     align-items: center;
     padding: 10px;
     z-index: 1000;
+    overflow-y: hidden;
+    overflow-x: auto;
+    gap: 10px;
+
+    scrollbar-color: transparent transparent;
+    scrollbar-width: thin;
+    scrollbar-track-color: transparent;
+    scroll-behavior: smooth;
+
 }
 
 .header .section-header {
