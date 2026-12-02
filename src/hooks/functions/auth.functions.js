@@ -25,11 +25,13 @@ function getCurrentUser() {
 async function syncSession() {
     try {
         currentUser = await authService.getCurrentUser();
-        return currentUser;
     } catch (error) {
         currentUser = null;
-        return null;
     }
+    if (typeof refreshNavigationPermissions === "function") {
+        refreshNavigationPermissions();
+    }
+    return currentUser;
 }
 
 async function loginUser(data) {
@@ -47,6 +49,9 @@ async function loginUser(data) {
 
         const response = await authService.loginUser({ email, password });
         currentUser = response;
+        if (typeof refreshNavigationPermissions === "function") {
+            refreshNavigationPermissions();
+        }
         return response;
     } catch (error) {
         throw new Error(error?.message || error || "Error al iniciar sesión");
@@ -57,6 +62,9 @@ async function logoutUser() {
     try {
         await authService.logoutUser();
         currentUser = null;
+        if (typeof refreshNavigationPermissions === "function") {
+            refreshNavigationPermissions();
+        }
     } catch (error) {
         throw new Error(error?.message || error || "Error al cerrar sesión");
     }

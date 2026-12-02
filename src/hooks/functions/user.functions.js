@@ -4,7 +4,7 @@ async function getUsers(q, limit, currentPage) {
     try {
         return await userService.getUsers(q, limit, currentPage);
     } catch (error) {
-        throw new Error("Error al listar los usuarios: " + error);
+        throw new Error(error || "Error al listar los usuarios");
     }
 }
 
@@ -12,7 +12,7 @@ async function getUser(id) {
     try {
         return await userService.getUserById(id);
     } catch (error) {
-        throw new Error("Error al obtener el usuario: " + error);
+        throw new Error(error || "Error al obtener el usuario");
     }
 }
 
@@ -82,6 +82,6 @@ async function deleteUser(id) {
     try {
         return await userService.deleteUser(id);
     } catch (error) {
-        throw new Error("Error al eliminar el usuario: " + error);
+        throw new Error(error || "Error al eliminar el usuario");
     }
 }

@@ -10,7 +10,7 @@ async function getProducts(q = '', limit = 10, currentPage = 1) {
     try {
         return await productService.getProducts(q, limit, currentPage);
     } catch (error) {
-        throw new Error("Error al obtener los productos: " + error);
+        throw new Error(error || "Error al obtener los productos");
     }
 }
 
@@ -22,10 +22,10 @@ async function getProductById(product_id) {
     try {
         //Verificar que siempre se proporcione un ID de producto
         if (!product_id) throw new Error("No se proporcionó el ID de producto")
-    
-            return await productService.getProduct(Number(product_id));
+
+        return await productService.getProduct(Number(product_id));
     } catch (error) {
-        throw new Error("Error al obtener los productos: " + error);
+        throw new Error(error || "Error al obtener los productos");
     }
 }
 
@@ -53,9 +53,9 @@ async function createProduct(data = {}) {
         if (!data) throw new Error("No se proporcionaron datos para el producto");
         //pasar como valores numericos
 
-        if(data.stock_min < 0) throw new Error("El stock minimo no puede ser negativo1");
-        if(data.price_in < 0 || data.price_shop < 0 || data.provider_id < 0 || data.category_id < 0) throw new Error("Los precios no pueden ser negativos")
-        if(data.is_active < 0 || data.is_active > 1) data.is_active = 1;
+        if (data.stock_min < 0) throw new Error("El stock minimo no puede ser negativo1");
+        if (data.price_in < 0 || data.price_shop < 0 || data.provider_id < 0 || data.category_id < 0) throw new Error("Los precios no pueden ser negativos")
+        if (data.is_active < 0 || data.is_active > 1) data.is_active = 1;
 
         data.image = '';
         data.stock_min = Number(data.stock_min);
@@ -92,12 +92,12 @@ async function updateProduct(id, data = {}) {
      */
     try {
         //Verificar que se indique un producto a actualizar y que los datos no estén vacios
-        if(data.stock_min < 0) throw new Error("El stock minimo no puede ser negativo1");
-        if(!id || id < 0)throw new Error("No se proporciono el Producto a actualizar");
-        if(!data) throw new Error("No se proporcionaron datos para el producto");
+        if (data.stock_min < 0) throw new Error("El stock minimo no puede ser negativo1");
+        if (!id || id < 0) throw new Error("No se proporciono el Producto a actualizar");
+        if (!data) throw new Error("No se proporcionaron datos para el producto");
         //Verificar que los precios no sean negativos o que activo sea bool
-        if(data.price_in < 0 || data.price_shop < 0 || data.provider_id < 0 || data.category_id < 0) throw new Error("Los precios no pueden ser negativos");
-        if(data.is_active < 0 || data.is_active > 1) data.is_active = 1;
+        if (data.price_in < 0 || data.price_shop < 0 || data.provider_id < 0 || data.category_id < 0) throw new Error("Los precios no pueden ser negativos");
+        if (data.is_active < 0 || data.is_active > 1) data.is_active = 1;
 
         //Conversion de tipos de datos
         data.image = '';
@@ -121,10 +121,10 @@ async function updateProduct(id, data = {}) {
  */
 async function deleteProduct(id) {
     try {
-        if (!id || id < 0)throw new Error("No se proporciono el Producto a eliminar");
+        if (!id || id < 0) throw new Error("No se proporciono el Producto a eliminar");
         return await productService.deleteProduct(Number(id));
     } catch (error) {
-        throw new Error("Error al eliminar el producto: " + error);
+        throw new Error(error || "Error al eliminar el producto");
     }
 }
 
@@ -135,11 +135,11 @@ async function deleteProduct(id) {
  */
 async function getProductsByCategory(id) {
     try {
-        if (!id || id < 0)throw new Error("No se proporciono la categoria.");
+        if (!id || id < 0) throw new Error("No se proporciono la categoria.");
 
         return await productService.getProductsByCategory(Number(id));
     } catch (error) {
-        throw new Error("Error al obtener los productos: " + error);
+        throw new Error(error || "Error al obtener los productos");
     }
 }
 
@@ -149,11 +149,11 @@ async function getProductsByCategory(id) {
  */
 async function getProductsByProvider(id) {
     try {
-        if (!id || id < 0)throw new Error("No se proporciono el proveedor.");
+        if (!id || id < 0) throw new Error("No se proporciono el proveedor.");
 
         return await productService.getProductsByProvider(Number(id));
     } catch (error) {
-        throw new Error("Error al obtener los productos: " + error);
+        throw new Error(error || "Error al obtener los productos");
     }
 }
 
@@ -163,10 +163,10 @@ async function getProductsByProvider(id) {
  */
 async function getLotsByProduct(id, q, limit, currentPage) {
     try {
-        if (!id || id < 0)throw new Error("No se proporciono el lote a obtener");
+        if (!id || id < 0) throw new Error("No se proporciono el lote a obtener");
         return await lotService.getLotsByProduct(Number(id), q, limit, currentPage);
     } catch (error) {
-        throw new Error('Error al obtener los lotes del producto: ' + error);
+        throw new Error(error || 'Error al obtener los lotes del producto');
     }
 }
 
@@ -177,11 +177,11 @@ async function getLotsByProduct(id, q, limit, currentPage) {
  */
 async function outStockByProduct(id, quantity) {
     try {
-        if (!id || id < 0)throw new Error("No se proporciono el Producto a actualizar");
+        if (!id || id < 0) throw new Error("No se proporciono el Producto a actualizar");
 
         return await productService.outStockByProduct(Number(id), Number(quantity));
     } catch (error) {
-        throw new Error(error)
+        throw new Error(error || "Error al registrar la salida de stock");
     }
 }
 
@@ -192,10 +192,10 @@ async function outStockByProduct(id, quantity) {
  */
 async function count_stock_by_product(id) {
     try {
-        if (!id || id < 0)throw new Error("No se proporciono el Producto a verificar.");
+        if (!id || id < 0) throw new Error("No se proporciono el Producto a verificar.");
 
         return await lotService.countStockByProduct(Number(id));
     } catch (error) {
-        throw new Error('Error al obtener el stock')
+        throw new Error(error || 'Error al obtener el stock')
     }
 }
