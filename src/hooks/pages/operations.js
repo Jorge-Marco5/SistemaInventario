@@ -1,9 +1,14 @@
 class OperationsPage {
     async logicOperationsPage(container, params) {
+        const modalHandler = new ModalHandler('modal-container');
         let searchData = '';
-
+        let data = [];
         async function getData(search = searchData, limit, currentPage) {
-            const data = await getAllOperations(search, limit, currentPage);
+            try {
+                data = await getAllOperations(search, limit, currentPage);
+            } catch (error) {
+                showToast(error || "Error al obtener la lista de operaciones", 'danger');
+            }
 
             return {
                 title: "Lista de operaciones",
@@ -54,6 +59,7 @@ class OperationsPage {
                 actions: [
                     {
                         name: 'operation_details',
+                        permission: 'operations:read',
                         title: 'Detalles de la operación',
                         className: 'info square',
                         html: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-list-details"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M13 5h8" /><path d="M13 9h5" /><path d="M13 15h8" /><path d="M13 19h5" /><path d="M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /></svg>`,
@@ -119,7 +125,7 @@ class OperationsPage {
                                         <th colspan="3">Descripcion de la operacion</th>
                                     </tr>
                                     <tr>
-                                        <td colspan="3" style="text-align: start; white-space: inherit; overflow: auto; text-overflow: ellipsis;">${item.description}</td>
+                                        <td colspan="3" style="text-align: start; white-space: inherit; overflow: auto; text-overflow: ellipsis;">${item.description || 'Sin descripcion'}</td>
                                     </tr>
                                     <tr>
                                         <th colspan="3">Fecha</th>
@@ -146,12 +152,12 @@ class OperationsPage {
         let currentSearch = '';
 
         /**
-         * Cargar los datos de los productos
+         * Cargar los datos de las operaciones, renderizar la tabla y la paginacion
          * @param {*} searchData 
          * @param {*} page 
          * @param {*} limit 
          */
-        async function loadProductsPage(searchData = '', page = 1, limit = currentLimit) {
+        async function loadOperationsPage(searchData = '', page = 1, limit = currentLimit) {
             currentPage = page;
             currentLimit = limit;
             const data = await getData(searchData, currentLimit, currentPage);
@@ -165,7 +171,7 @@ class OperationsPage {
                     limits: [10, 30, 50, 100, 150]
                 },
                 onPageChange: async ({ newPage, limit }) => {
-                    await loadProductsPage(currentSearch, newPage, limit);
+                    await loadOperationsPage(currentSearch, newPage, limit);
                 }
             });
         }
@@ -181,7 +187,7 @@ class OperationsPage {
 
         searchHandler.on('submit', async (search) => {
             currentSearch = search.value;
-            await loadProductsPage(currentSearch, 1, currentLimit);
+            await loadOperationsPage(currentSearch, 1, currentLimit);
         });
 
         const elInput = document.getElementById('fecha-input');
@@ -196,7 +202,7 @@ class OperationsPage {
             onChange: async (selectedDates, dateStr) => {
                 if (dateStr) {
                     currentSearch = dateStr;
-                    await loadProductsPage(currentSearch, 1, currentLimit);
+                    await loadOperationsPage(currentSearch, 1, currentLimit);
                 }
             }
         });
@@ -209,7 +215,7 @@ class OperationsPage {
         /**
          * Cargar los datos al entrar a la pagina
          */
-        await loadProductsPage(currentSearch, 1, currentLimit);
+        await loadOperationsPage(currentSearch, 1, currentLimit);
 
         // Función de limpieza al desmontar este template
         return () => {

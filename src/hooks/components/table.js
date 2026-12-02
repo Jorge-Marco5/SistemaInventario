@@ -24,7 +24,8 @@ class TableHandler {
             items = [];
         }
 
-        const hasActions = Array.isArray(data.actions) && data.actions.length > 0;
+        const permittedActions = this.resolvePermittedActions(data.actions);
+        const hasActions = permittedActions.length > 0;
 
         // 1. Normalizar y resolver columnas
         // Soporta:
@@ -47,8 +48,26 @@ class TableHandler {
         this.tableComponent.appendChild(head);
 
         // 4. Renderizar cuerpo de la tabla (tbody)
-        const body = this.renderBody(items, resolvedColumns, data.actions);
+        const body = this.renderBody(items, resolvedColumns, permittedActions);
         this.tableComponent.appendChild(body);
+    }
+
+    /**
+     * Filtra las acciones según su propiedad declarativa `permission` (ej: "products:update")
+     */
+    resolvePermittedActions(actions) {
+        if (!Array.isArray(actions) || actions.length === 0) return [];
+        return actions.filter((action) => {
+            if (!action || !action.permission) return true;
+            if (typeof can !== 'function') return true;
+            if (typeof action.permission === 'string') {
+                return can(action.permission);
+            }
+            if (typeof action.permission === 'object') {
+                return can(action.permission.resource, action.permission.action);
+            }
+            return true;
+        });
     }
 
     resolveColumns(columnsConfig, items, includeId = true) {

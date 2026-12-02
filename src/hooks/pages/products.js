@@ -6,7 +6,7 @@ class ProductsPage {
      * @returns 
      */
     async logicProductsPage(container, params) {
-
+        const modalHandler = new ModalHandler('modal-container');
         let searchData = '';
 
         async function getData(search = searchData, limit, currentPage) {
@@ -82,6 +82,7 @@ class ProductsPage {
                 actions: [
                     {
                         name: 'admin_stock',
+                        permission: 'lots:read',
                         title: 'Administrar stock',
                         className: 'success square',
                         html: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-building-warehouse"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 21v-13l9 -4l9 4v13" /><path d="M13 13h4v8h-10v-6h6" /><path d="M13 21v-9a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v3" /></svg>`,
@@ -91,6 +92,7 @@ class ProductsPage {
                     },
                     {
                         name: 'product_info',
+                        permission: 'products:read',
                         title: 'Información del producto',
                         className: 'primary square',
                         html: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-info-circle"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg>`,
@@ -198,6 +200,7 @@ class ProductsPage {
                         name: "edit",
                         title: "Editar producto",
                         className: "btn-edit square",
+                        permission: "products:update",
                         html: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-edit"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" /><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415" /><path d="M16 5l3 3" /></svg>`,
                         onClick: async (item, index) => {
                             try {
@@ -230,7 +233,7 @@ class ProductsPage {
                                             placeholder: "Nombre del producto",
                                             type: "text",
                                             value: product.name,
-                                            required: true
+                                            required: true,
                                         },
                                         {
                                             name: "description",
@@ -351,6 +354,7 @@ class ProductsPage {
                     },
                     {
                         name: "delete",
+                        permission: "products:delete",
                         title: "Eliminar producto",
                         className: "btn-delete square",
                         html: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-trash"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg>`,
@@ -410,7 +414,7 @@ class ProductsPage {
             showAllow: true
         }
         searchHandler.renderSearch(configSearch);
-        
+
         if (params.search) {
             currentSearch = params.search;
         }
@@ -558,7 +562,74 @@ class ProductsPage {
                                 console.error("Error al buscar proveedores:", err);
                                 return [];
                             }
-                        }
+                        },
+                        actions: [
+                            {
+                                name: "nuevo_proveedor",
+                                title: "Nuevo Proveedor",
+                                className: "square primary",
+                                html: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="icon icon-tabler icons-tabler-outline icon-tabler-plus" viewBox="0 0 24 24"><path fill="none" stroke="none" d="M0 0h24v24H0z"/><path d="M12 5v14M5 12h14"/></svg>`,
+                                onClick: async (input) => {
+                                    const modalHandler2 = new ModalHandler('modal-container-2');
+                                    const customModal = {
+                                        title: "Nuevo Proveedor",
+                                        description: "Registro de un nuevo proveedor",
+                                        formContent: [
+                                            {
+                                                name: "name",
+                                                label: "Nombre del proveedor",
+                                                placeholder: "Coca Cola, Sabritas, Bimbo, etc",
+                                                type: "text",
+                                                required: true
+                                            },
+                                            {
+                                                name: "phone1",
+                                                label: "Numero de telefono",
+                                                placeholder: "123 456 78 90",
+                                                type: "tel",
+                                                pattern: "[0-9]{10}",
+                                                required: true,
+                                            }, {
+                                                name: "phone2",
+                                                label: "Numero de telefono alternativo",
+                                                placeholder: "123 456 78 90",
+                                                type: "tel",
+                                                pattern: "[0-9]{10}",
+                                            },
+                                            {
+                                                name: "email1",
+                                                label: "Correo electronico",
+                                                placeholder: "Correo electronico del proveedor",
+                                                type: "email",
+                                                required: true
+                                            },
+                                            {
+                                                name: "email2",
+                                                label: "Correo electronico 2",
+                                                placeholder: "Correo electronico alternativo del proveedor",
+                                                type: "email",
+                                            },
+                                        ],
+                                        options: {
+                                            confirmText: "Crear categoria",
+                                            cancelText: "Cancelar",
+                                            type: "primary"
+                                        }
+                                    };
+
+                                    const modalData = await modalHandler2.callModalForm(customModal);
+                                    try {
+                                        if (!modalData) return;
+                                        await createProvider(modalData);
+                                        showToast(`Proveedor "${modalData.name}" registrado correctamente`, "success");
+                                    } catch (error) {
+                                        console.error(error);
+                                        showToast("Error al registrar el proveedor: " + error, "danger");
+                                    }
+                                }
+                            }
+
+                        ],
                     },
                     {
                         name: "category_id",
@@ -567,7 +638,54 @@ class ProductsPage {
                         type: "select",
                         options: categoryOptions,
                         valueType: "number",
-                        required: true
+                        required: true,
+                        actions: [
+                            {
+                                name: "nueva_categoria",
+                                title: "Nueva Categoría",
+                                className: "square primary",
+                                html: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="icon icon-tabler icons-tabler-outline icon-tabler-plus" viewBox="0 0 24 24"><path fill="none" stroke="none" d="M0 0h24v24H0z"/><path d="M12 5v14M5 12h14"/></svg>`,
+                                onClick: async (input) => {
+                                    const modalHandler2 = new ModalHandler('modal-container-2');
+                                    const customModal = {
+                                        title: "Nueva categoria",
+                                        description: "Registro de una nueva categoria",
+                                        formContent: [
+                                            {
+                                                name: "name",
+                                                label: "Nombre",
+                                                placeholder: "Nombre de la categoria",
+                                                type: "text",
+                                                required: true
+                                            },
+                                            {
+                                                name: "description",
+                                                label: "Descripción",
+                                                placeholder: "Descripcion de la categoria",
+                                                type: "text",
+                                                required: true
+                                            }
+                                        ],
+                                        options: {
+                                            confirmText: "Crear categoria",
+                                            cancelText: "Cancelar",
+                                            type: "primary"
+                                        }
+                                    };
+
+                                    const modalData = await modalHandler2.callModalForm(customModal);
+                                    try {
+                                        if (!modalData) return;
+                                        await createCategory(modalData);
+                                        showToast(`Categoria "${modalData.name}" creada correctamente`, "success");
+                                    } catch (error) {
+                                        console.error(error);
+                                        showToast("Error al crear la categoria: " + error, "danger");
+                                    }
+                                }
+                            }
+
+                        ],
                     },
                     {
                         name: "is_active",

@@ -1,41 +1,151 @@
-
 class ModalHandler {
-    constructor() {
-        this.modal = document.getElementById('modal');
+    constructor(modalContainerId = 'modal-container') {
+        this.containerId = modalContainerId;
+        this.modal = document.getElementById(modalContainerId);
+        this.modalHead = null;
+        this.modalBody = null;
+        this.modalFooter = null;
+
         this.activeResolve = null;
         this.activeAbortController = null;
         this.previousActiveElement = null;
+        this.eventsBound = false;
+        this.documentKeydownBound = false;
 
-        if (this.modal) {
-            this.modal.setAttribute('role', 'dialog');
-            this.modal.setAttribute('aria-modal', 'true');
+        this.initDOM();
+    }
 
-            this.modalHead = this.modal.querySelector('.modal-head');
-            this.modalBody = this.modal.querySelector('.modal-body');
-            this.modalFooter = this.modal.querySelector('.modal-footer');
+    /**
+     * Inicializa y construye dinámicamente la estructura interna del modal
+     * dentro del contenedor especificado por containerId.
+     */
+    initDOM() {
+        if (!this.modal || !document.body.contains(this.modal)) {
+            this.modal = document.getElementById(this.containerId);
+            this.eventsBound = false;
+        }
 
-            const titleEl = this.modalHead?.querySelector('.modal-title h4');
-            if (titleEl) {
-                if (!titleEl.id) titleEl.id = 'modal-title-heading';
-                this.modal.setAttribute('aria-labelledby', titleEl.id);
+        if (!this.modal) return;
+
+        // Asegurar clase base y atributos de accesibilidad en el contenedor
+        this.modal.classList.add('modal');
+        this.modal.setAttribute('role', 'dialog');
+        this.modal.setAttribute('aria-modal', 'true');
+
+        // Si el contenedor aún no tiene .modal-content, construirlo dinámicamente
+        if (!this.modal.querySelector('.modal-content')) {
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+
+            // 1. Cabecera
+            const modalHead = document.createElement('div');
+            modalHead.className = 'modal-head';
+            modalHead.innerHTML = `
+                <div class="modal-text">
+                    <div class="modal-title">
+                        <h4 id="${this.containerId}-title-heading"></h4>
+                        <span class="modal-close" role="button" aria-label="Cerrar ventana modal" tabindex="0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-x">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                <path d="M18 6l-12 12" />
+                                <path d="M6 6l12 12" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p id="${this.containerId}-desc-heading"></p>
+                </div>
+            `;
+
+            // 2. Cuerpo
+            const modalBody = document.createElement('div');
+            modalBody.className = 'modal-body';
+
+            // 3. Footer
+            const modalFooter = document.createElement('div');
+            modalFooter.className = 'modal-footer';
+            modalFooter.innerHTML = `
+                <div class="modal-actions-1"></div>
+                <div class="modal-actions-2">
+                    <button type="button" class="primary default">Aceptar</button>
+                    <button type="button" class="outline default">Cancelar</button>
+                </div>
+            `;
+
+            modalContent.appendChild(modalHead);
+            modalContent.appendChild(modalBody);
+            modalContent.appendChild(modalFooter);
+            this.modal.appendChild(modalContent);
+        }
+
+        this.modalHead = this.modal.querySelector('.modal-head');
+        this.modalBody = this.modal.querySelector('.modal-body');
+        this.modalFooter = this.modal.querySelector('.modal-footer');
+
+        const titleEl = this.modalHead?.querySelector('.modal-title h4');
+        if (titleEl) {
+            if (!titleEl.id) titleEl.id = `${this.containerId}-title-heading`;
+            this.modal.setAttribute('aria-labelledby', titleEl.id);
+        }
+
+        const descEl = this.modalHead?.querySelector('.modal-text p');
+        if (descEl) {
+            if (!descEl.id) descEl.id = `${this.containerId}-desc-heading`;
+            this.modal.setAttribute('aria-describedby', descEl.id);
+        }
+
+        if (!this.eventsBound) {
+            this.bindEvents();
+            this.eventsBound = true;
+        }
+    }
+
+    /**
+     * Vincula eventos permanentes del modal (backdrop, cierre, cancelar, Escape y Focus Trap)
+     */
+    bindEvents() {
+        // Cerrar al hacer clic en el backdrop fuera de modal-content
+        this.modal.addEventListener('click', (e) => {
+            if (e.target === this.modal) {
+                this.closeModal(false);
             }
+        });
 
-            const descEl = this.modalHead?.querySelector('.modal-text p');
-            if (descEl) {
-                if (!descEl.id) descEl.id = 'modal-desc-heading';
-                this.modal.setAttribute('aria-describedby', descEl.id);
-            }
+        // Listener permanente para el botón de cierre (accesible por mouse y teclado)
+        const closeBtn = this.modal.querySelector('.modal-close, #closeModal');
+        if (closeBtn) {
+            closeBtn.setAttribute('role', 'button');
+            closeBtn.setAttribute('aria-label', 'Cerrar ventana modal');
+            closeBtn.setAttribute('tabindex', '0');
 
-            // Cerrar al hacer clic en el backdrop fuera de modal-content
-            this.modal.addEventListener('click', (e) => {
-                if (e.target === this.modal) {
+            closeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.closeModal(false);
+            });
+
+            closeBtn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
                     this.closeModal(false);
                 }
             });
+        }
 
-            // Cerrar con tecla Escape y contención de foco (Focus Trap)
+        // Listener para el botón Cancelar del footer
+        const cancelBtn = this.modalFooter?.querySelector('.outline');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.closeModal(false);
+            });
+        }
+
+        // Cerrar con tecla Escape y contención de foco (Focus Trap) - registrar solo una vez en document
+        if (!this.documentKeydownBound) {
+            this.documentKeydownBound = true;
             document.addEventListener('keydown', (e) => {
-                if (!this.modal.classList.contains('active')) return;
+                if (!this.modal || !this.modal.classList.contains('active')) return;
 
                 if (e.key === 'Escape') {
                     e.preventDefault();
@@ -66,35 +176,6 @@ class ModalHandler {
                     }
                 }
             });
-
-            // Listener permanente para el botón de cierre (accesible por mouse y teclado)
-            const closeBtn = this.modal.querySelector('#closeModal');
-            if (closeBtn) {
-                closeBtn.setAttribute('role', 'button');
-                closeBtn.setAttribute('aria-label', 'Cerrar ventana modal');
-                closeBtn.setAttribute('tabindex', '0');
-
-                closeBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    this.closeModal(false);
-                });
-
-                closeBtn.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        this.closeModal(false);
-                    }
-                });
-            }
-
-            // Listener para el botón Cancelar del footer
-            const cancelBtn = this.modalFooter?.querySelector('.outline');
-            if (cancelBtn) {
-                cancelBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    this.closeModal(false);
-                });
-            }
         }
     }
 
@@ -113,6 +194,7 @@ class ModalHandler {
      */
     callModalForm(title, description = '', content = [], options = {}) {
         return new Promise((resolve) => {
+            this.initDOM();
             if (!this.modal) {
                 resolve(null);
                 return;
@@ -182,9 +264,11 @@ class ModalHandler {
                 btnCancel.style.display = modalOptions.showCancel === false ? 'none' : 'inline-flex';
             }
 
+            const formId = `${this.containerId}-form`;
+
             if (btnSubmit) {
                 btnSubmit.textContent = modalOptions.confirmText || 'Aceptar';
-                btnSubmit.setAttribute('form', 'modal-form');
+                btnSubmit.setAttribute('form', formId);
                 btnSubmit.setAttribute('type', 'submit');
                 btnSubmit.style.display = 'inline-flex';
 
@@ -195,7 +279,7 @@ class ModalHandler {
 
             if (fields.length > 0) {
                 const formFather = document.createElement('form');
-                formFather.id = 'modal-form';
+                formFather.id = formId;
 
                 fields.forEach((field) => {
                     const formGroup = document.createElement('div');
@@ -204,8 +288,8 @@ class ModalHandler {
                     const fieldName = field.name || '';
                     const fieldId = field.id || `${fieldName}-id`;
                     const isRequired = Boolean(field.required || field.require);
-                    const onlyRead = Boolean(field.onlyRead || field.onlyread);
-                    const disabled = Boolean(field.disabled || field.disabled);
+                    const onlyRead = Boolean(field.onlyRead || field.onlyread || field.readOnly || field.readonly);
+                    const disabled = Boolean(field.disabled);
                     const fieldType = (field.type || 'text').toLowerCase();
                     const hintText = field.hint || field.description;
                     const hintId = hintText ? `${fieldId}-hint` : null;
@@ -222,10 +306,11 @@ class ModalHandler {
                     }
 
                     // 2. Control de formulario (soporta input, textarea, select, checkbox, autocomplete)
-                    let inputEl;
+                    let controlWrapperEl; // Elemento visual del control a insertar
+                    let targetInputEl;    // Referencia directa al input/select/textarea para las acciones
 
                     if (fieldType === 'textarea') {
-                        inputEl = document.createElement('textarea');
+                        const inputEl = document.createElement('textarea');
                         if (field.placeholder) inputEl.placeholder = field.placeholder;
                         if (field.rows) inputEl.rows = field.rows;
                         if (field.value !== undefined) inputEl.value = field.value;
@@ -233,14 +318,16 @@ class ModalHandler {
                         inputEl.setAttribute('name', fieldName);
                         inputEl.setAttribute('id', fieldId);
                         inputEl.required = isRequired;
-                        if (onlyRead) inputEl.onlyread = onlyRead;
-                        if (disabled) inputEl.disabled = disabled;
+                        if (onlyRead) inputEl.readOnly = true;
+                        if (disabled) inputEl.disabled = true;
                         if (isRequired) inputEl.setAttribute('aria-required', 'true');
                         if (hintId) inputEl.setAttribute('aria-describedby', hintId);
-                        formGroup.appendChild(inputEl);
+
+                        controlWrapperEl = inputEl;
+                        targetInputEl = inputEl;
 
                     } else if (fieldType === 'select') {
-                        inputEl = document.createElement('select');
+                        const inputEl = document.createElement('select');
 
                         if (field.placeholder) {
                             const placeholderOpt = document.createElement('option');
@@ -270,11 +357,12 @@ class ModalHandler {
                         inputEl.setAttribute('name', fieldName);
                         inputEl.setAttribute('id', fieldId);
                         inputEl.required = isRequired;
-                        if (onlyRead) inputEl.onlyread = onlyRead;
-                        if (disabled) inputEl.disabled = disabled;
+                        if (disabled) inputEl.disabled = true;
                         if (isRequired) inputEl.setAttribute('aria-required', 'true');
                         if (hintId) inputEl.setAttribute('aria-describedby', hintId);
-                        formGroup.appendChild(inputEl);
+
+                        controlWrapperEl = inputEl;
+                        targetInputEl = inputEl;
 
                     } else if (fieldType === 'autocomplete' || fieldType === 'combobox') {
                         const autocompleteWrap = document.createElement('div');
@@ -299,8 +387,8 @@ class ModalHandler {
                         if (field.placeholder) searchInput.placeholder = field.placeholder;
                         if (field.initialLabel) searchInput.value = field.initialLabel;
                         searchInput.required = isRequired;
-                        if (onlyRead) inputEl.onlyread = onlyRead;
-                        if (disabled) inputEl.disabled = disabled;
+                        if (onlyRead) searchInput.readOnly = true;
+                        if (disabled) searchInput.disabled = true;
 
                         if (isRequired) searchInput.setAttribute('aria-required', 'true');
                         if (hintId) searchInput.setAttribute('aria-describedby', hintId);
@@ -469,10 +557,12 @@ class ModalHandler {
                         autocompleteWrap.appendChild(hiddenInput);
                         autocompleteWrap.appendChild(searchInput);
                         autocompleteWrap.appendChild(dropdownEl);
-                        formGroup.appendChild(autocompleteWrap);
+
+                        controlWrapperEl = autocompleteWrap;
+                        targetInputEl = searchInput;
 
                     } else {
-                        inputEl = document.createElement('input');
+                        const inputEl = document.createElement('input');
                         inputEl.setAttribute('type', fieldType);
                         if (field.placeholder) inputEl.setAttribute('placeholder', field.placeholder);
                         if (field.step !== undefined) inputEl.setAttribute('step', field.step);
@@ -489,8 +579,8 @@ class ModalHandler {
                         inputEl.setAttribute('name', fieldName);
                         inputEl.setAttribute('id', fieldId);
                         inputEl.required = isRequired;
-                        if (onlyRead) inputEl.onlyread = onlyRead;
-                        if (disabled) inputEl.disabled = disabled;
+                        if (onlyRead) inputEl.readOnly = true;
+                        if (disabled) inputEl.disabled = true;
 
                         // Accesibilidad de controles
                         if (isRequired) {
@@ -500,7 +590,97 @@ class ModalHandler {
                             inputEl.setAttribute('aria-describedby', hintId);
                         }
 
-                        formGroup.appendChild(inputEl);
+                        controlWrapperEl = inputEl;
+                        targetInputEl = inputEl;
+                    }
+
+                    // 2.5 Acciones laterales del input (incluye toggle automático para type="password")
+                    const customActions = Array.isArray(field.actions)
+                        ? [...field.actions]
+                        : (field.action ? [field.action] : []);
+
+                    const includePasswordToggle = fieldType === 'password' && field.showPasswordToggle !== false;
+
+                    if (includePasswordToggle || customActions.length > 0) {
+                        const inputActionGroup = document.createElement('div');
+                        inputActionGroup.className = 'input-action-group';
+                        if (fieldType === 'textarea') {
+                            inputActionGroup.classList.add('is-textarea');
+                        }
+
+                        inputActionGroup.appendChild(controlWrapperEl);
+
+                        const actionsWrap = document.createElement('div');
+                        actionsWrap.className = 'square default';
+
+                        // Botón automático Mostrar/Ocultar contraseña para inputs type="password"
+                        if (includePasswordToggle) {
+                            const eyeIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg>`;
+                            const eyeOffIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></svg>`;
+
+                            const toggleBtn = document.createElement('button');
+                            toggleBtn.type = 'button';
+                            toggleBtn.className = 'square primary';
+                            toggleBtn.title = 'Mostrar contraseña';
+                            toggleBtn.setAttribute('aria-label', 'Mostrar contraseña');
+                            toggleBtn.setAttribute('aria-pressed', 'false');
+                            toggleBtn.innerHTML = eyeIcon;
+                            if (disabled) toggleBtn.disabled = true;
+
+                            toggleBtn.addEventListener('click', (e) => {
+                                e.preventDefault();
+                                const isHidden = targetInputEl.type === 'password';
+                                targetInputEl.type = isHidden ? 'text' : 'password';
+                                toggleBtn.innerHTML = isHidden ? eyeOffIcon : eyeIcon;
+                                const nextLabel = isHidden ? 'Ocultar contraseña' : 'Mostrar contraseña';
+                                toggleBtn.title = nextLabel;
+                                toggleBtn.setAttribute('aria-label', nextLabel);
+                                toggleBtn.setAttribute('aria-pressed', String(isHidden));
+                            }, { signal });
+
+                            actionsWrap.appendChild(toggleBtn);
+                        }
+
+                        // Botones de acciones personalizadas definidas por el usuario
+                        customActions.forEach((action) => {
+                            const actionBtn = document.createElement('button');
+                            actionBtn.type = 'button';
+                            actionBtn.className = action.className || 'square default';
+
+                            if (action.id) actionBtn.id = action.id;
+                            if (action.title) actionBtn.title = action.title;
+                            if (action.ariaLabel || action.title || action.label) {
+                                actionBtn.setAttribute('aria-label', action.ariaLabel || action.title || action.label);
+                            }
+                            if (action.disabled || disabled) {
+                                actionBtn.disabled = true;
+                            }
+
+                            if (action.html) {
+                                actionBtn.innerHTML = action.html;
+                                if (action.label) {
+                                    const spanLabel = document.createElement('span');
+                                    spanLabel.textContent = action.label;
+                                    actionBtn.appendChild(spanLabel);
+                                }
+                            } else if (action.label) {
+                                actionBtn.textContent = action.label;
+                            }
+
+                            actionBtn.addEventListener('click', (e) => {
+                                e.preventDefault();
+                                if (typeof action.onClick === 'function') {
+                                    action.onClick(targetInputEl, formFather, e, actionBtn);
+                                }
+                            }, { signal });
+
+                            actionsWrap.appendChild(actionBtn);
+                        });
+
+                        inputActionGroup.appendChild(actionsWrap);
+                        formGroup.appendChild(inputActionGroup);
+                    } else {
+                        formGroup.appendChild(controlWrapperEl);
                     }
 
                     // 3. Texto de ayuda opcional (hint / description)
@@ -607,6 +787,7 @@ class ModalHandler {
      */
     callModalConfirm(title, question, options = {}) {
         return new Promise((resolve) => {
+            this.initDOM();
             if (!this.modal) {
                 resolve(false);
                 return;
@@ -697,6 +878,7 @@ class ModalHandler {
      */
     callModalMessage(title, message, options = {}) {
         return new Promise((resolve) => {
+            this.initDOM();
             if (!this.modal) {
                 resolve(false);
                 return;
@@ -871,5 +1053,4 @@ class ModalHandler {
     }
 }
 
-const modalHandler = new ModalHandler();
-window.modalHandler = modalHandler;
+window.ModalHandler = new ModalHandler();
