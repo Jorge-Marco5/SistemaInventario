@@ -220,6 +220,21 @@ export function loadTabContent(templateId, pushState = false, customParams = nul
     // Normalizar ID (remover posibles slashes y queries)
     const cleanId = String(templateId).replace(/^\/|\/$/g, "").split("?")[0].trim();
 
+    // Guard centralizado de sesión y permisos por ruta
+    if (cleanId !== "login") {
+        if (typeof sessionActive === "function" && !sessionActive()) {
+            loadTabContent("login", pushState, {});
+            return;
+        }
+        if (typeof canAccessTab === "function" && !canAccessTab(cleanId)) {
+            if (typeof showToast === "function") {
+                showToast("No tienes permisos para acceder a esta sección", "warning");
+            }
+            loadTabContent("products", pushState, {});
+            return;
+        }
+    }
+
     // Resolver parámetros: explícitos o extraídos de la URL actual
     const finalParams = customParams !== null && typeof customParams === 'object'
         ? customParams
@@ -265,6 +280,11 @@ export function loadTabContent(templateId, pushState = false, customParams = nul
     // 3. Clonar e insertar el nuevo template en el DOM
     const clone = template.content.cloneNode(true);
     contentContainer.appendChild(clone);
+
+    // 3.1 Aplicar permisos declarativos [data-permission] dentro del template recién montado
+    if (typeof applyPermissions === "function") {
+        applyPermissions(contentContainer);
+    }
 
     // 4. Actualizar pestaña actual y botones en la interfaz
     currentTabId = cleanId;
@@ -342,12 +362,7 @@ export function initTabs() {
     loadTabContent(initialTab, false, getParams());
 }
 
-// Inicialización automática cuando el DOM esté listo
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initTabs);
-} else {
-    initTabs();
-}
+// Nota: initTabs() es invocado desde main.js después de sincronizar la sesión con Rust.
 
 // Exponer en window para acceso global opcional
 if (typeof window !== "undefined") {

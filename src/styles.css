@@ -112,6 +112,8 @@ body {
   object-fit: contain;
   background: var(--background-color);
   border-radius: var(--radius);
+  user-select: none;
+  pointer-events: none;
 }
 
 a {
@@ -142,4 +144,9 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 5px;
+}
+
+
+.permission-hidden {
+  display: none !important;
 }

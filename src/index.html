@@ -24,10 +24,10 @@
         <button class="primary square" id="logout" title="Cerrar sesion">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor"
             stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            class="icon icon-tabler icons-tabler-outline icon-tabler-logout-2" viewBox="0 0 24 24">
+            class="icon icon-tabler icons-tabler-outline icon-tabler-logout" viewBox="0 0 24 24">
             <path fill="none" stroke="none" d="M0 0h24v24H0z" />
-            <path d="M10 8V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-2" />
-            <path d="M15 12H3l3-3m0 6-3-3" />
+            <path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2" />
+            <path d="M9 12h12l-3-3m0 6 3-3" />
           </svg>
         </button>
         &nbsp;
@@ -42,22 +42,22 @@
         </button>
         &nbsp;
         <button class="primary square" id="forward-page" title="Siguiente">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right">
-            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-            <path d="M9 6l6 6l-6 6" />
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor"
+            stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right" viewBox="0 0 24 24">
+            <path fill="none" stroke="none" d="M0 0h24v24H0z" />
+            <path d="m9 6 6 6-6 6" />
           </svg>
         </button>
       </div>
       <div>
         <div class="tab-component">
           <div class="tabs-nav">
-            <span class="tab-btn active" data-target="products">Productos</span>
-            <span class="tab-btn" data-target="operations">Operaciones</span>
-            <span class="tab-btn" data-target="providers">Proveedores</span>
-            <span class="tab-btn" data-target="categories">Categorias</span>
-            <span class="tab-btn" data-target="users">Usuarios</span>
+            <span class="tab-btn active" data-target="products" data-permission="products:read">Productos</span>
+            <span class="tab-btn" data-target="operations" data-permission="operations:read">Operaciones</span>
+            <span class="tab-btn" data-target="providers" data-permission="providers:read">Proveedores</span>
+            <span class="tab-btn" data-target="categories" data-permission="categories:read">Categorias</span>
+            <span class="tab-btn" data-target="users" data-permission="users:read">Usuarios</span>
           </div>
         </div>
       </div>
@@ -122,7 +122,7 @@
           <input type="text" id="fecha-input" style="opacity: 0; position: absolute; z-index: -1;">
         </div>
         <div class="section-2">
-          <button class="primary default" id="add-category-modal">
+          <button class="primary default" id="add-category-modal" data-permission="users:create">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
               class="icon icon-tabler icons-tabler-outline icon-tabler-plus">
@@ -161,7 +161,7 @@
           <input type="text" id="fecha-input" style="opacity: 0; position: absolute; z-index: -1;">
         </div>
         <div class="section-2">
-          <button class="primary default" id="add-product-modal">
+          <button class="primary default" id="add-product-modal" data-permission="products:create">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
               class="icon icon-tabler icons-tabler-outline icon-tabler-plus">
@@ -231,7 +231,7 @@
           <input type="text" id="fecha-input" style="opacity: 0; position: absolute; z-index: -1;">
         </div>
         <div class="section-2">
-          <button class="success default" id="add-lot-modal">
+          <button class="success default" id="add-lot-modal" data-permission="lots:create">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
               class="icon icon-tabler icons-tabler-outline icon-tabler-square-chevrons-up">
@@ -242,7 +242,7 @@
             </svg>
             &nbsp;Entrada de stock
           </button>
-          <button class="danger default" id="out-lot-modal">
+          <button class="danger default" id="out-lot-modal" data-permission="products:out_stock">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
               class="icon icon-tabler icons-tabler-outline icon-tabler-square-chevrons-down">
@@ -283,7 +283,7 @@
           <input type="text" id="fecha-input" style="opacity: 0; position: absolute; z-index: -1;">
         </div>
         <div class="section-2">
-          <button class="primary default" id="add-provider-modal">
+          <button class="primary default" id="add-provider-modal" data-permission="providers:create">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
               class="icon icon-tabler icons-tabler-outline icon-tabler-plus">
@@ -323,7 +323,7 @@
           <input type="text" id="fecha-input" style="opacity: 0; position: absolute; z-index: -1;">
         </div>
         <div class="section-2">
-          <button class="primary default" id="add-category-modal">
+          <button class="primary default" id="add-category-modal" data-permission="categories:create">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
               class="icon icon-tabler icons-tabler-outline icon-tabler-plus">
@@ -338,36 +338,8 @@
       <div class="table-container" id="table-container"></div>
     </template>
   </main>
-  <div class="modal" id="modal">
-    <div class="modal-content">
-      <div class="modal-head">
-        <div class="modal-text">
-          <div class="modal-title">
-            <h4>Titulo del modal</h4>
-            <span id="closeModal">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="icon icon-tabler icons-tabler-outline icon-tabler-x">
-                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                <path d="M18 6l-12 12" />
-                <path d="M6 6l12 12" />
-              </svg>
-            </span>
-          </div>
-          <p></p>
-        </div>
-      </div>
-      <div class="modal-body">
-      </div>
-      <div class="modal-footer">
-        <div class="modal-actions-1"></div>
-        <div class="modal-actions-2">
-          <button class="primary default">Aceptar</button>
-          <button class="outline default">Cancelar</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div class="modal-container" id="modal-container"></div>
+  <div class="modal-container-2" id="modal-container-2"></div>
   <div class="drawer-container" id="drawer-container"></div>
   <div class="toast-container" id="toast-container"></div>
   <!--Servicios que reciben o envian datos al backend-->
@@ -389,6 +361,7 @@
   <script src="./hooks/functions/operation.functions.js"></script>
   <script src="./hooks/functions/user.functions.js"></script>
   <script src="./hooks/functions/auth.functions.js"></script>
+  <script src="./hooks/permissions.js"></script>
   <!--Logica de componentes cada pagina-->
   <script src="./hooks/pages/categories.js"></script>
   <script src="./hooks/pages/providers.js"></script>

@@ -2,11 +2,10 @@ dayjs.extend(window.dayjs_plugin_utc);
 dayjs.extend(window.dayjs_plugin_timezone);
 dayjs.locale('es');
 
-import { navigateTo, registerTab, getParam, getParams, setParams } from "./hooks/router.js";
+import { initTabs, navigateTo, registerTab, getParam, getParams, setParams } from "./hooks/router.js";
 
 window.addEventListener("DOMContentLoaded", async () => {
   await syncSession();
-  console.log("Sesión sincronizada:", getCurrentUser());
 
   const logoutBtn = document.querySelector('#logout');
   logoutBtn.addEventListener('click', async () => {
@@ -35,10 +34,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     window.history.forward();
   });
 
-
-  const tabComponents = document.querySelector('.tab-component');
-  tabComponents.style.display = 'block';
-
   registerTab("login", {
     async mount(container, params) {
       // Cargar la lógica del controlador para la página de login
@@ -53,10 +48,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Controlador para el template 'products'
   registerTab("products", {
     async mount(container, params) {
-      if (!sessionActive()) {
-        navigateTo('login');
-        return;
-      }
       // Cargar la lógica del controlador para la página de productos
       const productsPage = new ProductsPage();
       return await productsPage.logicProductsPage(container, params);
@@ -69,10 +60,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Controlador para el template 'lots'
   registerTab("lots", {
     async mount(container, params = {}) {
-      if (!sessionActive()) {
-        navigateTo('login');
-        return;
-      }
       // Cargar la lógica del controlador para la página de lotes
       const lotsPage = new LotsPage();
       return await lotsPage.logicLotsPage(container, params);
@@ -85,10 +72,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Controlador para el template 'operations'
   registerTab("operations", {
     async mount(container, params = {}) {
-      if (!sessionActive()) {
-        navigateTo('login');
-        return;
-      }
       const operationsPage = new OperationsPage();
       return await operationsPage.logicOperationsPage(container, params);
     },
@@ -100,10 +83,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Controlador para el template 'categories'
   registerTab("categories", {
     async mount(container, params = {}) {
-      if (!sessionActive()) {
-        navigateTo('login');
-        return;
-      }
       const categoriesPage = new CategoriesPage();
       return await categoriesPage.logicCategoriesPage(container, params);
     },
@@ -115,10 +94,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Controlador para el template 'providers'
   registerTab("providers", {
     async mount(container, params = {}) {
-      if (!sessionActive()) {
-        navigateTo('login');
-        return;
-      }
       const providersPage = new ProvidersPage();
       return await providersPage.logicProvidersPage(container, params);
     },
@@ -127,14 +102,9 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // Controlador para el template 'products'
+  // Controlador para el template 'users'
   registerTab("users", {
     async mount(container, params) {
-      if (!sessionActive()) {
-        navigateTo('login');
-        return;
-      }
-      // Cargar la lógica del controlador para la página de productos
       const usersPage = new UsersPage();
       return await usersPage.logicUsersPage(container, params);
     },
@@ -143,4 +113,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  // Iniciar el router una vez sincronizada la sesión y registrados los controladores
+  initTabs();
 });
