@@ -2,7 +2,8 @@ use tauri::State;
 
 use crate::{
     models::user::{
-        CreateUser, LoginUser, PaginatedUsers, UpdatePassUser, UpdateUser, User, UserQueryParams,
+        ChangePassUser, CreateUser, LoginUser, PaginatedUsers, UpdatePassUser, UpdateUser, User,
+        UserQueryParams,
     },
     services::user_service::UserService,
     state::{AppState, SessionUser},
@@ -68,6 +69,15 @@ pub async fn update_password_user(
 ) -> Result<User, String> {
     state.require_admin()?;
     UserService::update_password(&state.db, id, data).await
+}
+
+#[tauri::command]
+pub async fn change_password_user(
+    state: State<'_, AppState>,
+    data: ChangePassUser,
+) -> Result<User, String> {
+    let user = state.require_auth()?;
+    UserService::change_password(&state.db, user.id, data).await
 }
 
 #[tauri::command]

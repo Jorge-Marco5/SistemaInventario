@@ -59,6 +59,7 @@ pub fn run() {
             commands::users::logout_user,
             commands::users::get_current_user,
             commands::users::update_password_user,
+            commands::users::change_password_user,
             commands::users::delete_user,
             commands::category::get_categories, //Categorias
             commands::category::get_category_by_id,

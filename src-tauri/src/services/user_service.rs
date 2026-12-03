@@ -2,7 +2,8 @@ use sqlx::SqlitePool;
 
 use crate::{
     models::user::{
-        CreateUser, LoginUser, PaginatedUsers, UpdatePassUser, UpdateUser, User, UserQueryParams,
+        ChangePassUser, CreateUser, LoginUser, PaginatedUsers, UpdatePassUser, UpdateUser, User,
+        UserQueryParams,
     },
     repositories::user_repository::UserRepository,
     utils::pass_handler::{hash_password, verify_password},
@@ -178,6 +179,62 @@ impl UserService {
 
         if data.new_password != data.verify_password {
             return Err("La nueva contraseña y la verificación no coinciden".to_string());
+        }
+
+        // Hash de la nueva contraseña
+        let hashed_password = hash_password(data.new_password.clone())
+            .await
+            .map_err(|error| format!("Error al hashear la nueva contraseña: {}", error))?;
+
+        UserRepository::update_password(pool, id, hashed_password)
+            .await
+            .map_err(|error| match error {
+                sqlx::Error::RowNotFound => "Usuario no encontrado".to_string(),
+                _ => error.to_string(),
+            })
+    }
+
+    pub async fn change_password(
+        pool: &SqlitePool,
+        id: i64,
+        mut data: ChangePassUser,
+    ) -> Result<User, String> {
+        if id <= 0 {
+            return Err("El ID del usuario no es válido".to_string());
+        }
+        let password = data.password;
+        data.new_password = data.new_password.trim().to_string();
+        data.verify_password = data.verify_password.trim().to_string();
+
+        let user =
+            UserRepository::find_by_id_auth(pool, id)
+                .await
+                .map_err(|error| match error {
+                    sqlx::Error::RowNotFound => "Credenciales incorrectas".to_string(),
+                    _ => error.to_string(),
+                })?;
+
+        if data.new_password.is_empty() {
+            return Err("La nueva contraseña no puede estar vacía".to_string());
+        }
+        if data.verify_password.is_empty() {
+            return Err("La verificación de la contraseña no puede estar vacía".to_string());
+        }
+
+        if data.new_password != data.verify_password {
+            return Err("La nueva contraseña y la verificación no coinciden".to_string());
+        }
+
+        let stored_hash = user
+            .password
+            .clone()
+            .ok_or_else(|| "Credenciales incorrectas".to_string())?;
+
+        if !verify_password(password, stored_hash)
+            .await
+            .map_err(|_| "Credenciales incorrectas".to_string())?
+        {
+            return Err("Credenciales incorrectas".to_string());
         }
 
         // Hash de la nueva contraseña

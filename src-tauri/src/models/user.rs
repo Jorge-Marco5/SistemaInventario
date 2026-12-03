@@ -30,6 +30,13 @@ pub struct UpdatePassUser {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct ChangePassUser {
+    pub password: String,
+    pub new_password: String,
+    pub verify_password: String,
+}
+
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserQueryParams {
     pub q: Option<String>,
