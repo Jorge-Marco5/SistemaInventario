@@ -568,7 +568,7 @@ class ProductsPage {
                                 name: "nuevo_proveedor",
                                 title: "Nuevo Proveedor",
                                 className: "square primary",
-                                html: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="icon icon-tabler icons-tabler-outline icon-tabler-plus" viewBox="0 0 24 24"><path fill="none" stroke="none" d="M0 0h24v24H0z"/><path d="M12 5v14M5 12h14"/></svg>`,
+                                html: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="icon icon-tabler icons-tabler-outline icon-tabler-plus" viewBox="0 0 24 24"><path fill="none" stroke="none" d="M0 0h24v24H0z"/><path d="M12 5v14M5 12h14"/></svg>`,
                                 onClick: async (input) => {
                                     const modalHandler2 = new ModalHandler('modal-container-2');
                                     const customModal = {
@@ -644,7 +644,7 @@ class ProductsPage {
                                 name: "nueva_categoria",
                                 title: "Nueva Categoría",
                                 className: "square primary",
-                                html: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="icon icon-tabler icons-tabler-outline icon-tabler-plus" viewBox="0 0 24 24"><path fill="none" stroke="none" d="M0 0h24v24H0z"/><path d="M12 5v14M5 12h14"/></svg>`,
+                                html: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="icon icon-tabler icons-tabler-outline icon-tabler-plus" viewBox="0 0 24 24"><path fill="none" stroke="none" d="M0 0h24v24H0z"/><path d="M12 5v14M5 12h14"/></svg>`,
                                 onClick: async (input) => {
                                     const modalHandler2 = new ModalHandler('modal-container-2');
                                     const customModal = {

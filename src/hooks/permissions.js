@@ -6,20 +6,22 @@
  */
 const PERMISSIONS = {
     admin: {
-        users:      { read: true, create: true, update: true, delete: true },
+        users: { read: true, create: true, update: true, delete: true },
         categories: { read: true, create: true, update: true, delete: true },
-        providers:  { read: true, create: true, update: true, delete: true },
-        products:   { read: true, create: true, update: true, delete: true, out_stock: true },
+        providers: { read: true, create: true, update: true, delete: true },
+        products: { read: true, create: true, update: true, delete: true, out_stock: true },
         operations: { read: true, create: true, update: true, delete: true },
-        lots:       { read: true, create: true, update: true, delete: true },
+        lots: { read: true, create: true, update: true, delete: true },
+        profile: { read: true, create: true, update: true, delete: true },
     },
     user: {
-        users:      { read: false, create: false, update: false, delete: false },
-        categories: { read: true,  create: false, update: false, delete: false },
-        providers:  { read: true,  create: false, update: false, delete: false },
-        products:   { read: true,  create: false, update: false, delete: false, out_stock: true },
+        users: { read: false, create: false, update: false, delete: false },
+        categories: { read: true, create: false, update: false, delete: false },
+        providers: { read: true, create: false, update: false, delete: false },
+        products: { read: true, create: false, update: false, delete: false, out_stock: true },
         operations: { read: false, create: false, update: false, delete: false },
-        lots:       { read: true,  create: false, update: false, delete: false },
+        lots: { read: true, create: false, update: false, delete: false },
+        profile: { read: true, create: true, update: true, delete: true },
     }
 };
 

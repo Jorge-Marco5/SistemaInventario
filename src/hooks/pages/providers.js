@@ -315,7 +315,7 @@ class ProvidersPage {
                     },
                 ],
                 options: {
-                    confirmText: "Crear categoria",
+                    confirmText: "Crear proveedor",
                     cancelText: "Cancelar",
                     type: "primary"
                 }

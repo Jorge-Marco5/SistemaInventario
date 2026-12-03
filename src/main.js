@@ -22,6 +22,19 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  const profileBtn = document.querySelector('#profile-btn');
+  profileBtn.addEventListener('click', async () => {
+    try {
+      if (!sessionActive()) {
+        showToast("No hay sesion activa", "warning");
+        return;
+      }
+      navigateTo('profile');
+    } catch (error) {
+      showToast(error?.message || error || "Error al navegar a perfil", "danger");
+    }
+  });
+
   // Botón de navegación hacia atrás en el historial
   const backPage = document.querySelector('#back-page');
   backPage.addEventListener('click', () => {
@@ -39,6 +52,16 @@ window.addEventListener("DOMContentLoaded", async () => {
       // Cargar la lógica del controlador para la página de login
       const authPage = new AuthPage();
       return await authPage.logicAuthPage(container, params);
+    },
+    unmount(container) {
+      // Template desmontado
+    }
+  });
+
+  registerTab("profile", {
+    async mount(container, params) {
+      const authPage = new AuthPage();
+      return await authPage.logicProfilePage(container, params);
     },
     unmount(container) {
       // Template desmontado

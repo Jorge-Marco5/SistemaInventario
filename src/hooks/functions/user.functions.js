@@ -78,6 +78,27 @@ async function updatePasswordUser(id, data) {
     }
 }
 
+async function changePasswordUser(data) {
+    try {
+        //Datos no pueden estár vacios
+        if (!data) {
+            throw new Error("Datos de usuario vacios");
+        }
+
+        if (!data.password || !data.new_password || !data.verify_password) {
+            throw new Error("Datos incompletos")
+        }
+
+        if (data.new_password !== data.verify_password) {
+            throw new Error("La nueva contraseña y su verificación no coinciden")
+        }
+
+        return await userService.changePassword(data);
+    } catch (error) {
+        throw new Error(error || "Error al actualizar el usuario");
+    }
+}
+
 async function deleteUser(id) {
     try {
         return await userService.deleteUser(id);

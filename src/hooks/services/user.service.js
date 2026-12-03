@@ -53,6 +53,16 @@ class UserService {
     }
 
     /**
+     * Cambia la contraseña del usuario de la sesión actual
+     * @param {String} id 
+     * @param {{new_password: String, verify_password: String}} data 
+     * @returns 
+     */
+    async changePassword(data) {
+        return await invoke('change_password_user', { data });
+    }
+
+    /**
      * Elimina un usuario del sistema
      * @param {String} id 
      * @returns 
