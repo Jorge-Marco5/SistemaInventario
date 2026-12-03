@@ -215,6 +215,38 @@ impl UserRepository {
         .await
     }
 
+    pub async fn create_admin(pool: &SqlitePool, data: CreateUser) -> Result<User, sqlx::Error> {
+        sqlx::query_as::<_, User>(
+            r#"
+            INSERT INTO users (
+                name,
+                lastname,
+                email,
+                password,
+                is_active,
+                is_admin
+            )
+            VALUES (?, ?, ?, ?, 1, 1)
+
+            RETURNING
+                id,
+                name,
+                lastname,
+                email,
+                is_active,
+                is_deleted,
+                is_admin,
+                created_at
+            "#,
+        )
+        .bind(data.name)
+        .bind(data.lastname)
+        .bind(data.email)
+        .bind(data.password)
+        .fetch_one(pool)
+        .await
+    }
+
     pub async fn update(pool: &SqlitePool, id: i64, data: UpdateUser) -> Result<User, sqlx::Error> {
         sqlx::query_as::<_, User>(
             r#"
@@ -279,5 +311,17 @@ impl UserRepository {
         .await?;
 
         Ok(result.rows_affected() > 0)
+    }
+
+    pub async fn user_exists(pool: &SqlitePool) -> Result<i64, sqlx::Error> {
+        let results: i64 = sqlx::query_scalar(
+            r#"
+                SELECT EXISTS(SELECT 1 FROM users WHERE is_deleted = 0);
+                "#,
+        )
+        .fetch_one(pool)
+        .await?;
+
+        Ok(results)
     }
 }

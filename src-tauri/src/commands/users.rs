@@ -88,3 +88,20 @@ pub async fn delete_user(state: State<'_, AppState>, id: i64) -> Result<(), Stri
     }
     UserService::delete(&state.db, id).await
 }
+
+#[tauri::command]
+pub async fn register_first_admin(
+    state: State<'_, AppState>,
+    data: CreateUser,
+) -> Result<SessionUser, String> {
+    let user = UserService::register_first_admin(&state.db, data).await?;
+    let session_user = SessionUser::from(user);
+    state.set_session(session_user.clone())?;
+    Ok(session_user)
+}
+
+// remember to call `.manage(MyState::default())`
+#[tauri::command]
+pub async fn user_exists(state: State<'_, AppState>) -> Result<i64, i64> {
+    UserService::user_exists(&state.db).await
+}

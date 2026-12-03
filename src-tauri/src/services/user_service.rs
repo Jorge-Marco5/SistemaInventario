@@ -265,4 +265,52 @@ impl UserService {
 
         Ok(())
     }
+
+    pub async fn register_first_admin(
+        pool: &SqlitePool,
+        mut data: CreateUser,
+    ) -> Result<User, String> {
+        let exists = UserRepository::user_exists(pool)
+            .await
+            .map_err(|error| format!("Error al verificar usuarios existentes: {}", error))?;
+
+        if exists > 0 {
+            return Err("Ya existe un usuario administrador registrado en el sistema".to_string());
+        }
+
+        data.name = data.name.trim().to_string();
+        data.lastname = data.lastname.trim().to_string();
+        data.email = data.email.trim().to_lowercase();
+
+        if data.name.is_empty() {
+            return Err("El nombre del usuario no puede estar vacío".to_string());
+        }
+        if data.lastname.is_empty() {
+            return Err("El apellido del usuario no puede estar vacío".to_string());
+        }
+        if data.email.is_empty() {
+            return Err("El correo electrónico no puede estar vacío".to_string());
+        }
+        if data.password.trim().is_empty() {
+            return Err("La contraseña no puede estar vacía".to_string());
+        }
+
+        let hashed_password = hash_password(data.password.clone())
+            .await
+            .map_err(|error| format!("Error al hashear la contraseña: {}", error))?;
+
+        data.password = hashed_password;
+
+        UserRepository::create_admin(pool, data)
+            .await
+            .map_err(|error| error.to_string())
+    }
+
+    /**
+     * IMPLEMENTAR USUARIOS SI EXISTEN
+     */
+    pub async fn user_exists(pool: &SqlitePool) -> Result<i64, i64> {
+        let res = UserRepository::user_exists(pool).await.map_err(|_| 0)?;
+        Ok(res)
+    }
 }
