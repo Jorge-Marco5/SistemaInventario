@@ -117,6 +117,14 @@ El instalador resultante se generará en:
 
 ## 🤖 Compilación Multiplataforma Automatizada (CI/CD)
 
-El proyecto incluye un flujo de trabajo configurado en [`.github/workflows/build.yml`](.github/workflows/build.yml).
+El proyecto incluye un flujo de trabajo de dos etapas en [`.github/workflows/build.yml`](.github/workflows/build.yml):
 
-Al subir el código a GitHub y crear una etiqueta (`git tag v0.1.0` y `git push --tags`) o hacer push a `main`, GitHub Actions compilará automáticamente en paralelo las versiones de **Linux** y **Windows**, generando los binarios e instaladores en la sección de *Releases* del repositorio.
+1. **Build (`build`):** Compila en paralelo los instaladores de **Linux** (`.deb`, `.rpm`, `.AppImage`) y **Windows** (`.exe`, `.msi`) y guarda los artefactos.
+2. **Release (`release`):** Se ejecuta únicamente cuando terminan correctamente ambos builds, recolecta todos los instaladores y publica el *Release* en GitHub con notas automáticas.
+
+Para disparar un nuevo release, crea y sube una etiqueta de versión (o ejecútalo manualmente desde la pestaña *Actions* en GitHub):
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
