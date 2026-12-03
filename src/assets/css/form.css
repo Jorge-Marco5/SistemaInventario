@@ -296,3 +296,15 @@ textarea.is-invalid:focus {
         gap: 10px;
     }
 }
+
+form p {
+    display: none;
+    text-align: center;
+    color: var(--primary);
+}
+
+form p:hover {
+    color: var(--text);
+    cursor: pointer;
+    transition: color 0.3s linear ease;
+}

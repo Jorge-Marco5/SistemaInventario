@@ -58,6 +58,17 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  registerTab("register", {
+    async mount(container, params) {
+      // Cargar la lógica del controlador para el registro del primer administrador
+      const authPage = new AuthPage();
+      return await authPage.logicRegisterPage(container, params);
+    },
+    unmount(container) {
+      // Template desmontado
+    }
+  });
+
   registerTab("profile", {
     async mount(container, params) {
       const authPage = new AuthPage();

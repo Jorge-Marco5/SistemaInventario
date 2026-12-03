@@ -89,7 +89,7 @@
     <template id="login">
       <div class="auth-container">
         <div class="titles">
-          <h1>Login</h1>
+          <h1>Iniciar Sesión</h1>
         </div>
         <form class="login-form" id="login-form">
           <h3>Inicia sesion para acceder al sistema.</h3>
@@ -101,9 +101,41 @@
             <label for="password">Contraseña</label>
             <input type="password" name="password" id="password" placeholder="Contraseña">
           </div>
-          <a href="/"></a>
+          <p class="register-section">¿No tienes cuenta? Registrate</p>
           <button class="default primary">
             Iniciar sesion
+          </button>
+        </form>
+      </div>
+    </template>
+
+    <template id="register">
+      <div class="auth-container">
+        <div class="titles">
+          <h1>Registrate</h1>
+        </div>
+        <form class="login-form" id="register-form">
+          <h3>Crea la cuenta de administrador inicial para acceder al sistema.</h3>
+          <h4>Con está cuenta de administrador podras gestionar todo el sistema, asi como crear los nuevos usuarios
+            desde el panel de usuarios</h4>
+          <div class="form-group">
+            <label for="name">Nombre</label>
+            <input type="text" name="name" id="name" placeholder="Ingresa tu nombre" required>
+          </div>
+          <div class="form-group">
+            <label for="lastname">Apellidos</label>
+            <input type="text" name="lastname" id="lastname" placeholder="Ingresa tus apellidos" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Correo electronico</label>
+            <input type="email" name="email" id="email" placeholder="email.user@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input type="password" name="password" id="password" placeholder="Contraseña" required>
+          </div>
+          <button class="default primary" type="submit">
+            Registrar administrador
           </button>
         </form>
       </div>

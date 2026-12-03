@@ -58,6 +58,32 @@ async function loginUser(data) {
     }
 }
 
+async function registerFirstAdmin(data) {
+    try {
+        if (!data) {
+            throw new Error("Datos de usuario vacíos");
+        }
+
+        const name = (data.name || "").trim();
+        const lastname = (data.lastname || "").trim();
+        const email = (data.email || "").trim();
+        const password = data.password || "";
+
+        if (!name || !lastname || !email || !password.trim()) {
+            throw new Error("Todos los campos son obligatorios");
+        }
+
+        const response = await authService.registerFirstAdmin({ name, lastname, email, password });
+        currentUser = response;
+        if (typeof refreshNavigationPermissions === "function") {
+            refreshNavigationPermissions();
+        }
+        return response;
+    } catch (error) {
+        throw new Error(error?.message || error || "Error al registrar el administrador");
+    }
+}
+
 async function logoutUser() {
     try {
         await authService.logoutUser();

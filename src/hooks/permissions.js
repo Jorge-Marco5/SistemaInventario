@@ -70,6 +70,7 @@ function can(resourceOrKey, action) {
 function canAccessTab(tabId) {
     if (!tabId) return false;
     if (tabId === "login") return true;
+    if (tabId === "register") return true;
     return can(tabId, "read");
 }
 
@@ -105,5 +106,11 @@ function refreshNavigationPermissions() {
     if (logoutBtn) {
         const active = typeof sessionActive === "function" && sessionActive();
         logoutBtn.classList.toggle("permission-hidden", !active);
+    }
+
+    const profileBtn = document.querySelector("#profile-btn");
+    if (profileBtn) {
+        const active = typeof sessionActive === "function" && sessionActive();
+        profileBtn.classList.toggle("permission-hidden", !active);
     }
 }

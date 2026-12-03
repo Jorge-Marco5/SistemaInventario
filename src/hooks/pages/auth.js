@@ -6,9 +6,19 @@ class AuthPage {
      * @returns
      */
     async logicAuthPage(container, params) {
+        if (await userExists() < 1) {
+            const registerSection = container.querySelector('.register-section');
+            if (registerSection) {
+                registerSection.style.display = 'block';
+                registerSection.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    navigateTo('register');
+                });
+            }
+        }
+
         const form = container.querySelector("#login-form");
         if (!form) return;
-
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
             const email = container.querySelector("#email").value.trim();
@@ -20,6 +30,39 @@ class AuthPage {
                 navigateTo('products');
             } catch (error) {
                 showToast(error?.message || error || "Credenciales inválidas", "danger");
+            }
+        });
+    }
+
+    /**
+     * Logica principal para el registro del primer usuario administrador
+     * @param {*} container
+     * @param {*} params
+     * @returns
+     */
+    async logicRegisterPage(container, params) {
+        if (await userExists() >= 1) {
+            showToast("Ya existe un administrador registrado. Inicia sesión para continuar.", "warning");
+            navigateTo('login');
+            return;
+        }
+
+        const form = container.querySelector("#register-form");
+        if (!form) return;
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const name = container.querySelector("#name").value.trim();
+            const lastname = container.querySelector("#lastname").value.trim();
+            const email = container.querySelector("#email").value.trim();
+            const password = container.querySelector("#password").value;
+
+            try {
+                const response = await registerFirstAdmin({ name, lastname, email, password });
+                console.log("Administrador inicial registrado:", response);
+                showToast("Cuenta de administrador creada correctamente", "success");
+                navigateTo('products');
+            } catch (error) {
+                showToast(error?.message || error || "Error al registrar el administrador", "danger");
             }
         });
     }

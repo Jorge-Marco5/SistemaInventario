@@ -9,6 +9,15 @@ class AuthService {
     }
 
     /**
+     * Registra el primer usuario administrador del sistema
+     * @param {{name: String, lastname: String, email: String, password: String}} data
+     * @returns {Promise<Object>}
+     */
+    async registerFirstAdmin(data) {
+        return await invoke('register_first_admin', { data });
+    }
+
+    /**
      * Cierra la sesion activa en el backend
      * @returns {Promise<void>}
      */

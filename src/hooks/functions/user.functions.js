@@ -106,3 +106,11 @@ async function deleteUser(id) {
         throw new Error(error || "Error al eliminar el usuario");
     }
 }
+
+async function userExists() {
+    try {
+        return await userService.userExists();
+    } catch (error) {
+        throw new Error(error || "Error al obtener los datos");
+    }
+}

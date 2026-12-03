@@ -70,4 +70,12 @@ class UserService {
     async deleteUser(id) {
         return await invoke('delete_user', { id });
     }
+
+    /**
+     * Retorna si ya existen usuarios registrados
+     * @returns 
+     */
+    async userExists() {
+        return await invoke('user_exists');
+    }
 }

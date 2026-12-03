@@ -221,11 +221,13 @@ export function loadTabContent(templateId, pushState = false, customParams = nul
     const cleanId = String(templateId).replace(/^\/|\/$/g, "").split("?")[0].trim();
 
     // Guard centralizado de sesión y permisos por ruta
-    if (cleanId !== "login") {
+    const publicTabs = ["login", "register"];
+    if (!publicTabs.includes(cleanId)) {
         if (typeof sessionActive === "function" && !sessionActive()) {
             loadTabContent("login", pushState, {});
             return;
         }
+
         if (typeof canAccessTab === "function" && !canAccessTab(cleanId)) {
             if (typeof showToast === "function") {
                 showToast("No tienes permisos para acceder a esta sección", "warning");
