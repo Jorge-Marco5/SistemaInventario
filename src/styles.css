@@ -29,6 +29,7 @@
 }
 
 :root {
+  --primary: #611232;
   --background-color: radial-gradient(circle at center, #ededed 0%, #ececed 100%);
   --background-color-secondary: #FFFFFF;
   --text: #000000;
@@ -59,6 +60,7 @@
 
 /* Colores para el modo oscuro */
 body.dark-mode {
+  --primary: #611232;
   --secondary: #49515c;
   --success: #10b981;
   --danger: #e74c3c;
